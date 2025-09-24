@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <title>WebPing</title>
+</head>
+<body class="bg-gray-100 p-8">
+    <div class="max-w-md mx-auto bg-white p-6 rounded-lg shadow">
+        <h1 class="text-2xl font-bold mb-4">WebPing</h1>
+        <input id="domain" placeholder="domain or IP" class="border p-2 w-full mb-2 rounded">
+        <input id="port" placeholder="port (default: 443)" class="border p-2 w-full mb-4 rounded">
+        <button onclick="ping()" class="bg-blue-500 hover:bg-blue-600 text-white p-2 w-full rounded">Ping</button>
+        <div id="result" class="mt-4 p-2 rounded"></div>
+    </div>
+    
+    <script>
+        async function ping() {
+            const domain = document.getElementById('domain').value.trim();
+            const port = document.getElementById('port').value.trim() || '443';
+            const result = document.getElementById('result');
+            
+            if (!domain) {
+                result.innerHTML = '<div class="text-red-500">Please enter domain or IP</div>';
+                return;
+            }
+            
+            result.innerHTML = '<div class="text-blue-500">Pinging...</div>';
+            const start = performance.now();
+            
+            try {
+                await fetch(`https://${domain}:${port}`, {mode: 'no-cors'});
+                const time = (performance.now() - start).toFixed(0);
+                result.innerHTML = `<div class="text-green-500">✓ ${time}ms</div>`;
+            } catch (e) {
+                const time = (performance.now() - start).toFixed(0);
+                result.innerHTML = `<div class="text-orange-500">⚠ ${time}ms (${e.name})</div>`;
+            }
+        }
+        
+        document.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') ping();
+        });
+    </script>
+</body>
+</html>
