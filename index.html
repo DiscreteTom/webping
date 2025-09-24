@@ -7,6 +7,11 @@
 <body class="bg-gray-100 p-8">
     <div class="max-w-md mx-auto bg-white p-6 rounded-lg shadow">
         <h1 class="text-2xl font-bold mb-4">WebPing</h1>
+        <div class="text-sm text-gray-600 mb-4 p-3 bg-gray-50 rounded">
+            <p class="mb-2"><strong>Note:</strong> This measures HTTP response time, not pure TCP RTT.</p>
+            <p class="mb-2">• Timing includes DNS lookup, TCP handshake, TLS negotiation, and HTTP processing</p>
+            <p>• Results are approximate and affected by browser/server overhead</p>
+        </div>
         <input id="domain" placeholder="domain or IP" class="border p-2 w-full mb-2 rounded">
         <input id="port" placeholder="port (default: 443)" class="border p-2 w-full mb-4 rounded">
         <button onclick="ping()" class="bg-blue-500 hover:bg-blue-600 text-white p-2 w-full rounded">Ping</button>
