@@ -55,30 +55,32 @@ export default function App() {
         </div>
 
         <div className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Domain or IP</label>
-            <input
-              type="text"
-              value={domain}
-              onChange={(e) => setDomain(e.target.value)}
-              onKeyDown={handleKeyDown}
-              placeholder="example.com"
-              className="border border-gray-300 p-3 w-full rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
-              disabled={isLoading}
-            />
-          </div>
-          
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Port</label>
-            <input
-              type="text"
-              value={port}
-              onChange={(e) => setPort(e.target.value)}
-              onKeyDown={handleKeyDown}
-              placeholder="443"
-              className="border border-gray-300 p-3 w-full rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
-              disabled={isLoading}
-            />
+          <div className="flex gap-3">
+            <div className="flex-1">
+              <label className="block text-sm font-medium text-gray-700 mb-1">Domain or IP</label>
+              <input
+                type="text"
+                value={domain}
+                onChange={(e) => setDomain(e.target.value)}
+                onKeyDown={handleKeyDown}
+                placeholder="example.com"
+                className="border border-gray-300 p-3 w-full rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
+                disabled={isLoading}
+              />
+            </div>
+            
+            <div className="w-24">
+              <label className="block text-sm font-medium text-gray-700 mb-1">Port</label>
+              <input
+                type="text"
+                value={port}
+                onChange={(e) => setPort(e.target.value)}
+                onKeyDown={handleKeyDown}
+                placeholder="443"
+                className="border border-gray-300 p-3 w-full rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
+                disabled={isLoading}
+              />
+            </div>
           </div>
           
           <div>
