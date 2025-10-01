@@ -52,6 +52,16 @@ export default function App() {
     }
   }, [domain, targetUrl])
 
+  // Auto-ping if ping=true parameter is set
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    const shouldPing = params.get('ping') === 'true'
+    
+    if (shouldPing && domain.trim()) {
+      setTimeout(() => ping(), 100)
+    }
+  }, [domain, ping])
+
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter' && !isLoading) {
       ping()
