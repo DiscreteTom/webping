@@ -13,6 +13,7 @@ export default function App() {
   const [path, setPath] = useState('/webping/{timestamp}')
   const [result, setResult] = useState<PingResult | null>(null)
   const [isLoading, setIsLoading] = useState(false)
+  const [autoPingExecuted, setAutoPingExecuted] = useState(false)
 
   // Read URL parameters on mount
   useEffect(() => {
@@ -57,10 +58,11 @@ export default function App() {
     const params = new URLSearchParams(window.location.search)
     const shouldPing = params.get('ping') === 'true'
     
-    if (shouldPing && domain.trim()) {
+    if (shouldPing && domain.trim() && !autoPingExecuted) {
+      setAutoPingExecuted(true)
       setTimeout(() => ping(), 100)
     }
-  }, [domain, ping])
+  }, [domain, ping, autoPingExecuted])
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter' && !isLoading) {
