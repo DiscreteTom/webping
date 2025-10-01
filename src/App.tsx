@@ -54,36 +54,45 @@ export default function App() {
           <p>• Results are approximate and affected by browser/server overhead</p>
         </div>
 
-        <div className="space-y-3">
-          <input
-            type="text"
-            value={domain}
-            onChange={(e) => setDomain(e.target.value)}
-            onKeyDown={handleKeyDown}
-            placeholder="domain or IP"
-            className="border border-gray-300 p-3 w-full rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
-            disabled={isLoading}
-          />
+        <div className="space-y-4">
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Domain or IP</label>
+            <input
+              type="text"
+              value={domain}
+              onChange={(e) => setDomain(e.target.value)}
+              onKeyDown={handleKeyDown}
+              placeholder="example.com"
+              className="border border-gray-300 p-3 w-full rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
+              disabled={isLoading}
+            />
+          </div>
           
-          <input
-            type="text"
-            value={port}
-            onChange={(e) => setPort(e.target.value)}
-            onKeyDown={handleKeyDown}
-            placeholder="port (default: 443)"
-            className="border border-gray-300 p-3 w-full rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
-            disabled={isLoading}
-          />
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Port</label>
+            <input
+              type="text"
+              value={port}
+              onChange={(e) => setPort(e.target.value)}
+              onKeyDown={handleKeyDown}
+              placeholder="443"
+              className="border border-gray-300 p-3 w-full rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
+              disabled={isLoading}
+            />
+          </div>
           
-          <input
-            type="text"
-            value={path}
-            onChange={(e) => setPath(e.target.value)}
-            onKeyDown={handleKeyDown}
-            placeholder="path (default: /webping/{timestamp})"
-            className="border border-gray-300 p-3 w-full rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
-            disabled={isLoading}
-          />
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Path ({'{timestamp}'} will be replaced)</label>
+            <input
+              type="text"
+              value={path}
+              onChange={(e) => setPath(e.target.value)}
+              onKeyDown={handleKeyDown}
+              placeholder="/webping/{timestamp}"
+              className="border border-gray-300 p-3 w-full rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
+              disabled={isLoading}
+            />
+          </div>
           
           <button
             onClick={ping}
