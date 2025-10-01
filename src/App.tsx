@@ -37,7 +37,7 @@ export default function App() {
     }
   }, [domain, port, path])
 
-  const handleKeyPress = (e: React.KeyboardEvent) => {
+  const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter' && !isLoading) {
       ping()
     }
@@ -59,7 +59,7 @@ export default function App() {
             type="text"
             value={domain}
             onChange={(e) => setDomain(e.target.value)}
-            onKeyPress={handleKeyPress}
+            onKeyDown={handleKeyDown}
             placeholder="domain or IP"
             className="border border-gray-300 p-3 w-full rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
             disabled={isLoading}
@@ -69,7 +69,7 @@ export default function App() {
             type="text"
             value={port}
             onChange={(e) => setPort(e.target.value)}
-            onKeyPress={handleKeyPress}
+            onKeyDown={handleKeyDown}
             placeholder="port (default: 443)"
             className="border border-gray-300 p-3 w-full rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
             disabled={isLoading}
@@ -79,7 +79,7 @@ export default function App() {
             type="text"
             value={path}
             onChange={(e) => setPath(e.target.value)}
-            onKeyPress={handleKeyPress}
+            onKeyDown={handleKeyDown}
             placeholder="path (default: /webping/{timestamp})"
             className="border border-gray-300 p-3 w-full rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
             disabled={isLoading}
