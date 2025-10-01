@@ -1,0 +1,102 @@
+import { useState, useCallback } from 'react'
+
+interface PingResult {
+  time: number
+  status: 'success' | 'error'
+  error?: string
+}
+
+export default function App() {
+  const [domain, setDomain] = useState('')
+  const [port, setPort] = useState('443')
+  const [result, setResult] = useState<PingResult | null>(null)
+  const [isLoading, setIsLoading] = useState(false)
+
+  const ping = useCallback(async () => {
+    if (!domain.trim()) {
+      setResult({ time: 0, status: 'error', error: 'Please enter domain or IP' })
+      return
+    }
+
+    setIsLoading(true)
+    setResult(null)
+    const start = performance.now()
+
+    try {
+      await fetch(`https://${domain.trim()}:${port || '443'}`, { mode: 'no-cors' })
+      const time = Math.round(performance.now() - start)
+      setResult({ time, status: 'success' })
+    } catch (e) {
+      const time = Math.round(performance.now() - start)
+      const error = e instanceof Error ? e.name : 'Unknown error'
+      setResult({ time, status: 'error', error })
+    } finally {
+      setIsLoading(false)
+    }
+  }, [domain, port])
+
+  const handleKeyPress = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter' && !isLoading) {
+      ping()
+    }
+  }
+
+  return (
+    <div className="min-h-screen bg-gray-100 p-8">
+      <div className="max-w-md mx-auto bg-white p-6 rounded-lg shadow-lg">
+        <h1 className="text-2xl font-bold mb-4 text-gray-800">WebPing</h1>
+        
+        <div className="text-sm text-gray-600 mb-4 p-3 bg-gray-50 rounded-md">
+          <p className="mb-2"><strong>Note:</strong> This measures HTTP response time, not pure TCP RTT.</p>
+          <p className="mb-2">• Timing includes DNS lookup, TCP handshake, TLS negotiation, and HTTP processing</p>
+          <p>• Results are approximate and affected by browser/server overhead</p>
+        </div>
+
+        <div className="space-y-3">
+          <input
+            type="text"
+            value={domain}
+            onChange={(e) => setDomain(e.target.value)}
+            onKeyPress={handleKeyPress}
+            placeholder="domain or IP"
+            className="border border-gray-300 p-3 w-full rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
+            disabled={isLoading}
+          />
+          
+          <input
+            type="text"
+            value={port}
+            onChange={(e) => setPort(e.target.value)}
+            onKeyPress={handleKeyPress}
+            placeholder="port (default: 443)"
+            className="border border-gray-300 p-3 w-full rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
+            disabled={isLoading}
+          />
+          
+          <button
+            onClick={ping}
+            disabled={isLoading}
+            className="bg-blue-500 hover:bg-blue-600 disabled:bg-blue-300 text-white p-3 w-full rounded-md font-medium transition-colors"
+          >
+            {isLoading ? 'Pinging...' : 'Ping'}
+          </button>
+        </div>
+
+        {result && (
+          <div className="mt-4 p-3 rounded-md">
+            {result.status === 'success' ? (
+              <div className="text-green-600 font-medium">
+                ✓ {result.time}ms
+              </div>
+            ) : (
+              <div className="text-orange-500 font-medium">
+                ⚠ {result.time > 0 ? `${result.time}ms ` : ''}
+                {result.error && `(${result.error})`}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
