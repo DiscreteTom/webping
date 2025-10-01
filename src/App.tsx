@@ -190,11 +190,13 @@ export default function App() {
         </div>
         
         <div className="w-80 bg-white p-6 rounded-lg shadow-lg">
-          <h2 className="text-lg font-semibold mb-3 text-gray-800">Note</h2>
+          <h2 className="text-lg font-semibold mb-3 text-gray-800">How it works</h2>
           <div className="text-sm text-gray-600 space-y-2">
-            <p><strong>This measures HTTP response time, not pure TCP RTT.</strong></p>
-            <p>• Timing includes DNS lookup, TCP handshake, TLS negotiation, and HTTP processing</p>
-            <p>• Results are approximate and affected by browser/server overhead</p>
+            <p>Measures approximate RTT by sending HTTPS requests to the target.</p>
+            <p>Works with any server type - as long as we get an error response, we can calculate RTT.</p>
+            <p>Uses HTTPS-only due to mixed content restrictions.</p>
+            <p>Uses <code className="bg-gray-200 px-1 rounded">no-cors</code> mode to bypass CORS restrictions.</p>
+            <p>Requests <code className="bg-gray-200 px-1 rounded">/webping/{'{timestamp}'}</code> for lightweight 404 responses instead of heavy homepages.</p>
           </div>
         </div>
       </div>
