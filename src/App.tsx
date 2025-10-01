@@ -1,4 +1,5 @@
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useEffect } from 'react'
+import CopyUrlButton from './CopyUrlButton'
 
 interface PingResult {
   time: number
@@ -12,6 +13,18 @@ export default function App() {
   const [path, setPath] = useState('/webping/{timestamp}')
   const [result, setResult] = useState<PingResult | null>(null)
   const [isLoading, setIsLoading] = useState(false)
+
+  // Read URL parameters on mount
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    const urlDomain = params.get('domain')
+    const urlPort = params.get('port')
+    const urlPath = params.get('path')
+    
+    if (urlDomain) setDomain(urlDomain)
+    if (urlPort) setPort(urlPort)
+    if (urlPath) setPath(urlPath)
+  }, [])
 
   const targetUrl = `https://${domain || 'example.com'}:${port || '443'}${path}`
 
@@ -112,6 +125,8 @@ export default function App() {
           >
             {isLoading ? 'Pinging...' : 'Ping'}
           </button>
+          
+          <CopyUrlButton domain={domain} port={port} path={path} />
         </div>
 
         {result && (
