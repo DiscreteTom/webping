@@ -125,8 +125,8 @@ export default function App() {
           </div>
           
           <div className="text-sm text-gray-600 p-2 bg-gray-50 rounded-md">
-            <span className="font-medium">Target URL: </span>
-            <span className="font-mono">{targetUrl}</span>
+            <div className="font-medium">Target URL:</div>
+            <div className="font-mono">{targetUrl}</div>
           </div>
           
           <button
