@@ -174,7 +174,8 @@ export default function App() {
           <div className="mt-4 p-3 rounded-md">
             {result.status === 'success' ? (
               <div className="text-green-600 font-medium">
-                ✓ {result.time}ms
+                <div>✓ {result.time}ms</div>
+                <div className="text-sm mt-1">Request success</div>
               </div>
             ) : result.status === 'timeout' ? (
               <div className="text-red-600 font-medium">
