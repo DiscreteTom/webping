@@ -3,8 +3,7 @@ import CopyUrlButton from './CopyUrlButton'
 
 interface PingResult {
   time: number
-  status: 'success' | 'error'
-  error?: string
+  status: 'success' | 'timeout' | 'warning'
 }
 
 export default function App() {
@@ -34,7 +33,7 @@ export default function App() {
 
   const ping = useCallback(async () => {
     if (!domain.trim()) {
-      setResult({ time: 0, status: 'error', error: 'Please enter domain or IP' })
+      setResult({ time: 0, status: 'warning' })
       return
     }
 
@@ -59,15 +58,12 @@ export default function App() {
       setResult({ time, status: 'success' })
     } catch (e) {
       const time = Math.round(performance.now() - start)
-      let error = 'Unknown error'
       
       if (e instanceof Error && e.name === 'AbortError') {
-        error = 'Timeout'
-      } else if (e instanceof Error) {
-        error = e.name
+        setResult({ time, status: 'timeout' })
+      } else {
+        setResult({ time, status: 'warning' })
       }
-      
-      setResult({ time, status: 'error', error })
     } finally {
       setIsLoading(false)
     }
@@ -180,10 +176,17 @@ export default function App() {
               <div className="text-green-600 font-medium">
                 ✓ {result.time}ms
               </div>
+            ) : result.status === 'timeout' ? (
+              <div className="text-red-600 font-medium">
+                <div>✗ {result.time > 0 ? `${result.time}ms` : ''}</div>
+                <div className="text-sm mt-1">Request timeout - try to increase the timeout above</div>
+              </div>
             ) : (
               <div className="text-orange-500 font-medium">
-                ⚠ {result.time > 0 ? `${result.time}ms ` : ''}
-                {result.error && `(${result.error})`}
+                <div>⚠ {result.time > 0 ? `${result.time}ms` : ''}</div>
+                <div className="text-sm mt-1">
+                  {result.time === 0 ? 'Please enter domain or IP' : 'Network error - open browser console (F12) to see the exact error'}
+                </div>
               </div>
             )}
           </div>
