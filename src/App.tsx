@@ -11,6 +11,7 @@ export default function App() {
   const [domain, setDomain] = useState('')
   const [port, setPort] = useState('443')
   const [path, setPath] = useState('/webping/{timestamp}')
+  const [timeoutMs, setTimeoutMs] = useState('5000')
   const [result, setResult] = useState<PingResult | null>(null)
   const [isLoading, setIsLoading] = useState(false)
   const [autoPingExecuted, setAutoPingExecuted] = useState(false)
@@ -21,10 +22,12 @@ export default function App() {
     const urlDomain = params.get('domain')
     const urlPort = params.get('port')
     const urlPath = params.get('path')
+    const urlTimeout = params.get('timeout')
     
     if (urlDomain) setDomain(urlDomain)
     if (urlPort) setPort(urlPort)
     if (urlPath) setPath(urlPath)
+    if (urlTimeout) setTimeoutMs(urlTimeout)
   }, [])
 
   const targetUrl = `https://${domain || 'example.com'}:${port || '443'}${path}`
@@ -41,17 +44,34 @@ export default function App() {
 
     try {
       const finalUrl = targetUrl.replace('{timestamp}', Date.now().toString())
-      await fetch(finalUrl, { mode: 'no-cors' })
+      const timeoutValue = parseInt(timeoutMs) || 5000
+      
+      const controller = new AbortController()
+      const timeoutId = setTimeout(() => controller.abort(), timeoutValue)
+      
+      await fetch(finalUrl, { 
+        mode: 'no-cors',
+        signal: controller.signal
+      })
+      
+      clearTimeout(timeoutId)
       const time = Math.round(performance.now() - start)
       setResult({ time, status: 'success' })
     } catch (e) {
       const time = Math.round(performance.now() - start)
-      const error = e instanceof Error ? e.name : 'Unknown error'
+      let error = 'Unknown error'
+      
+      if (e instanceof Error && e.name === 'AbortError') {
+        error = 'Timeout'
+      } else if (e instanceof Error) {
+        error = e.name
+      }
+      
       setResult({ time, status: 'error', error })
     } finally {
       setIsLoading(false)
     }
-  }, [domain, targetUrl])
+  }, [domain, targetUrl, timeoutMs])
 
   // Auto-ping if ping=true parameter is set
   useEffect(() => {
@@ -124,6 +144,19 @@ export default function App() {
             <div className="text-xs text-gray-500 mt-1">{'{timestamp}'} will be replaced to current timestamp</div>
           </div>
           
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Timeout (ms)</label>
+            <input
+              type="text"
+              value={timeoutMs}
+              onChange={(e) => setTimeoutMs(e.target.value)}
+              onKeyDown={handleKeyDown}
+              placeholder="5000"
+              className="border border-gray-300 p-3 w-full rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
+              disabled={isLoading}
+            />
+          </div>
+          
           <div className="text-sm text-gray-600 p-2 bg-gray-50 rounded-md">
             <div className="font-medium">Target URL:</div>
             <div className="font-mono">{targetUrl}</div>
@@ -138,7 +171,7 @@ export default function App() {
             {isLoading ? 'Pinging...' : 'Ping'}
           </button>
           
-          <CopyUrlButton domain={domain} port={port} path={path} />
+          <CopyUrlButton domain={domain} port={port} path={path} timeout={timeoutMs} />
         </div>
 
         {result && (

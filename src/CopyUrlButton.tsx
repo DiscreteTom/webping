@@ -4,9 +4,10 @@ interface CopyUrlButtonProps {
   domain: string
   port: string
   path: string
+  timeout: string
 }
 
-export default function CopyUrlButton({ domain, port, path }: CopyUrlButtonProps) {
+export default function CopyUrlButton({ domain, port, path, timeout }: CopyUrlButtonProps) {
   const [copied, setCopied] = useState(false)
 
   const generateUrl = useCallback(() => {
@@ -14,12 +15,13 @@ export default function CopyUrlButton({ domain, port, path }: CopyUrlButtonProps
     params.set('domain', domain)
     params.set('port', port)
     params.set('path', path)
+    params.set('timeout', timeout)
     
     const url = `${window.location.origin}${window.location.pathname}?${params.toString()}`
     navigator.clipboard.writeText(url)
     setCopied(true)
     setTimeout(() => setCopied(false), 2000)
-  }, [domain, port, path])
+  }, [domain, port, path, timeout])
 
   return (
     <button
