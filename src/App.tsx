@@ -88,110 +88,115 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-gray-100 p-8">
-      <div className="max-w-md mx-auto bg-white p-6 rounded-lg shadow-lg">
-        <h1 className="text-2xl font-bold mb-4 text-gray-800">WebPing</h1>
-        
-        <div className="text-sm text-gray-600 mb-4 p-3 bg-gray-50 rounded-md">
-          <p className="mb-2"><strong>Note:</strong> This measures HTTP response time, not pure TCP RTT.</p>
-          <p className="mb-2">• Timing includes DNS lookup, TCP handshake, TLS negotiation, and HTTP processing</p>
-          <p>• Results are approximate and affected by browser/server overhead</p>
-        </div>
-
-        <div className="space-y-4">
-          <div className="flex gap-3">
-            <div className="flex-1">
-              <label className="block text-sm font-medium text-gray-700 mb-1">Domain or IP</label>
+      <div className="max-w-4xl mx-auto flex gap-6">
+        <div className="flex-1 bg-white p-6 rounded-lg shadow-lg">
+          <h1 className="text-2xl font-bold mb-4 text-gray-800">WebPing</h1>
+          
+          <div className="space-y-4">
+            <div className="flex gap-3">
+              <div className="flex-1">
+                <label className="block text-sm font-medium text-gray-700 mb-1">Domain or IP</label>
+                <input
+                  type="text"
+                  value={domain}
+                  onChange={(e) => setDomain(e.target.value)}
+                  onKeyDown={handleKeyDown}
+                  placeholder="example.com"
+                  className="border border-gray-300 p-3 w-full rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
+                  disabled={isLoading}
+                />
+              </div>
+              
+              <div className="w-24">
+                <label className="block text-sm font-medium text-gray-700 mb-1">Port</label>
+                <input
+                  type="text"
+                  value={port}
+                  onChange={(e) => setPort(e.target.value)}
+                  onKeyDown={handleKeyDown}
+                  placeholder="443"
+                  className="border border-gray-300 p-3 w-full rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
+                  disabled={isLoading}
+                />
+              </div>
+            </div>
+            
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Path</label>
               <input
                 type="text"
-                value={domain}
-                onChange={(e) => setDomain(e.target.value)}
+                value={path}
+                onChange={(e) => setPath(e.target.value)}
                 onKeyDown={handleKeyDown}
-                placeholder="example.com"
+                placeholder="/webping/{timestamp}"
+                className="border border-gray-300 p-3 w-full rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
+                disabled={isLoading}
+              />
+              <div className="text-xs text-gray-500 mt-1">{'{timestamp}'} will be replaced to current timestamp</div>
+            </div>
+            
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Timeout (ms)</label>
+              <input
+                type="text"
+                value={timeoutMs}
+                onChange={(e) => setTimeoutMs(e.target.value)}
+                onKeyDown={handleKeyDown}
+                placeholder="5000"
                 className="border border-gray-300 p-3 w-full rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
                 disabled={isLoading}
               />
             </div>
             
-            <div className="w-24">
-              <label className="block text-sm font-medium text-gray-700 mb-1">Port</label>
-              <input
-                type="text"
-                value={port}
-                onChange={(e) => setPort(e.target.value)}
-                onKeyDown={handleKeyDown}
-                placeholder="443"
-                className="border border-gray-300 p-3 w-full rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
-                disabled={isLoading}
-              />
+            <div className="text-sm text-gray-600 p-2 bg-gray-50 rounded-md">
+              <div className="font-medium">Target URL:</div>
+              <div className="font-mono">{targetUrl}</div>
             </div>
+            
+            <button
+              onClick={ping}
+              disabled={isLoading || !domain.trim()}
+              title={!domain.trim() && !isLoading ? 'Domain is required' : ''}
+              className="bg-blue-500 hover:bg-blue-600 disabled:bg-blue-300 text-white p-3 w-full rounded-md font-medium transition-colors"
+            >
+              {isLoading ? 'Pinging...' : 'Ping'}
+            </button>
+            
+            <CopyUrlButton domain={domain} port={port} path={path} timeout={timeoutMs} />
           </div>
-          
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Path</label>
-            <input
-              type="text"
-              value={path}
-              onChange={(e) => setPath(e.target.value)}
-              onKeyDown={handleKeyDown}
-              placeholder="/webping/{timestamp}"
-              className="border border-gray-300 p-3 w-full rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
-              disabled={isLoading}
-            />
-            <div className="text-xs text-gray-500 mt-1">{'{timestamp}'} will be replaced to current timestamp</div>
-          </div>
-          
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Timeout (ms)</label>
-            <input
-              type="text"
-              value={timeoutMs}
-              onChange={(e) => setTimeoutMs(e.target.value)}
-              onKeyDown={handleKeyDown}
-              placeholder="5000"
-              className="border border-gray-300 p-3 w-full rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
-              disabled={isLoading}
-            />
-          </div>
-          
-          <div className="text-sm text-gray-600 p-2 bg-gray-50 rounded-md">
-            <div className="font-medium">Target URL:</div>
-            <div className="font-mono">{targetUrl}</div>
-          </div>
-          
-          <button
-            onClick={ping}
-            disabled={isLoading || !domain.trim()}
-            title={!domain.trim() && !isLoading ? 'Domain is required' : ''}
-            className="bg-blue-500 hover:bg-blue-600 disabled:bg-blue-300 text-white p-3 w-full rounded-md font-medium transition-colors"
-          >
-            {isLoading ? 'Pinging...' : 'Ping'}
-          </button>
-          
-          <CopyUrlButton domain={domain} port={port} path={path} timeout={timeoutMs} />
-        </div>
 
-        {result && (
-          <div className="mt-4 p-3 rounded-md">
-            {result.status === 'success' ? (
-              <div className="text-green-600 font-medium">
-                <div>✓ {result.time}ms</div>
-                <div className="text-sm mt-1">Request success</div>
-              </div>
-            ) : result.status === 'timeout' ? (
-              <div className="text-red-600 font-medium">
-                <div>✗ {result.time > 0 ? `${result.time}ms` : ''}</div>
-                <div className="text-sm mt-1">Request timeout - try to increase the timeout above</div>
-              </div>
-            ) : (
-              <div className="text-orange-500 font-medium">
-                <div>⚠ {result.time > 0 ? `${result.time}ms` : ''}</div>
-                <div className="text-sm mt-1">
-                  {result.time === 0 ? 'Please enter domain or IP' : 'Network error - open browser console (F12) to see the exact error'}
+          {result && (
+            <div className="mt-4 p-3 rounded-md">
+              {result.status === 'success' ? (
+                <div className="text-green-600 font-medium">
+                  <div>✓ {result.time}ms</div>
+                  <div className="text-sm mt-1">Request success</div>
                 </div>
-              </div>
-            )}
+              ) : result.status === 'timeout' ? (
+                <div className="text-red-600 font-medium">
+                  <div>✗ {result.time > 0 ? `${result.time}ms` : ''}</div>
+                  <div className="text-sm mt-1">Request timeout - try to increase the timeout above</div>
+                </div>
+              ) : (
+                <div className="text-orange-500 font-medium">
+                  <div>⚠ {result.time > 0 ? `${result.time}ms` : ''}</div>
+                  <div className="text-sm mt-1">
+                    {result.time === 0 ? 'Please enter domain or IP' : 'Network error - open browser console (F12) to see the exact error'}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+        
+        <div className="w-80 bg-white p-6 rounded-lg shadow-lg">
+          <h2 className="text-lg font-semibold mb-3 text-gray-800">Note</h2>
+          <div className="text-sm text-gray-600 space-y-2">
+            <p><strong>This measures HTTP response time, not pure TCP RTT.</strong></p>
+            <p>• Timing includes DNS lookup, TCP handshake, TLS negotiation, and HTTP processing</p>
+            <p>• Results are approximate and affected by browser/server overhead</p>
           </div>
-        )}
+        </div>
       </div>
     </div>
   )
