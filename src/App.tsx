@@ -106,7 +106,8 @@ export default function App() {
           
           <button
             onClick={ping}
-            disabled={isLoading}
+            disabled={isLoading || !domain.trim()}
+            title={!domain.trim() && !isLoading ? 'Domain is required' : ''}
             className="bg-blue-500 hover:bg-blue-600 disabled:bg-blue-300 text-white p-3 w-full rounded-md font-medium transition-colors"
           >
             {isLoading ? 'Pinging...' : 'Ping'}
