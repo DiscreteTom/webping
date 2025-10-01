@@ -13,6 +13,8 @@ export default function App() {
   const [result, setResult] = useState<PingResult | null>(null)
   const [isLoading, setIsLoading] = useState(false)
 
+  const targetUrl = `https://${domain || 'example.com'}:${port || '443'}${path}`
+
   const ping = useCallback(async () => {
     if (!domain.trim()) {
       setResult({ time: 0, status: 'error', error: 'Please enter domain or IP' })
@@ -24,8 +26,8 @@ export default function App() {
     const start = performance.now()
 
     try {
-      const finalPath = path.replace('{timestamp}', Date.now().toString())
-      await fetch(`https://${domain.trim()}:${port || '443'}${finalPath}`, { mode: 'no-cors' })
+      const finalUrl = targetUrl.replace('{timestamp}', Date.now().toString())
+      await fetch(finalUrl, { mode: 'no-cors' })
       const time = Math.round(performance.now() - start)
       setResult({ time, status: 'success' })
     } catch (e) {
@@ -35,7 +37,7 @@ export default function App() {
     } finally {
       setIsLoading(false)
     }
-  }, [domain, port, path])
+  }, [domain, targetUrl])
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter' && !isLoading) {
@@ -94,6 +96,11 @@ export default function App() {
               className="border border-gray-300 p-3 w-full rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
               disabled={isLoading}
             />
+          </div>
+          
+          <div className="text-sm text-gray-600 p-2 bg-gray-50 rounded-md">
+            <span className="font-medium">Target URL: </span>
+            <span className="font-mono">{targetUrl}</span>
           </div>
           
           <button
