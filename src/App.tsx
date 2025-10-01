@@ -9,6 +9,7 @@ interface PingResult {
 export default function App() {
   const [domain, setDomain] = useState('')
   const [port, setPort] = useState('443')
+  const [path, setPath] = useState('/webping/{timestamp}')
   const [result, setResult] = useState<PingResult | null>(null)
   const [isLoading, setIsLoading] = useState(false)
 
@@ -23,7 +24,8 @@ export default function App() {
     const start = performance.now()
 
     try {
-      await fetch(`https://${domain.trim()}:${port || '443'}`, { mode: 'no-cors' })
+      const finalPath = path.replace('{timestamp}', Date.now().toString())
+      await fetch(`https://${domain.trim()}:${port || '443'}${finalPath}`, { mode: 'no-cors' })
       const time = Math.round(performance.now() - start)
       setResult({ time, status: 'success' })
     } catch (e) {
@@ -33,7 +35,7 @@ export default function App() {
     } finally {
       setIsLoading(false)
     }
-  }, [domain, port])
+  }, [domain, port, path])
 
   const handleKeyPress = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter' && !isLoading) {
@@ -69,6 +71,16 @@ export default function App() {
             onChange={(e) => setPort(e.target.value)}
             onKeyPress={handleKeyPress}
             placeholder="port (default: 443)"
+            className="border border-gray-300 p-3 w-full rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
+            disabled={isLoading}
+          />
+          
+          <input
+            type="text"
+            value={path}
+            onChange={(e) => setPath(e.target.value)}
+            onKeyPress={handleKeyPress}
+            placeholder="path (default: /webping/{timestamp})"
             className="border border-gray-300 p-3 w-full rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
             disabled={isLoading}
           />
