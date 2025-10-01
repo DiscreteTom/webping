@@ -86,7 +86,7 @@ export default function App() {
           </div>
           
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Path ({'{timestamp}'} will be replaced)</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Path</label>
             <input
               type="text"
               value={path}
@@ -96,6 +96,7 @@ export default function App() {
               className="border border-gray-300 p-3 w-full rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
               disabled={isLoading}
             />
+            <div className="text-xs text-gray-500 mt-1">{'{timestamp}'} will be replaced to current timestamp</div>
           </div>
           
           <div className="text-sm text-gray-600 p-2 bg-gray-50 rounded-md">
